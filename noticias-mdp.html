@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noticias al Instante - Resumen Diario</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Roboto:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f1ea;
+            /* Papel de diario envejecido */
+            --text-color: #2c2c2c;
+            --accent-color: #8b0000;
+            /* Rojo oscuro tipo diario */
+            --header-font: 'Playfair Display', serif;
+            --body-font: 'Roboto', sans-serif;
+            --border-color: #d3d3d3;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--body-font);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px double var(--text-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: var(--header-font);
+            font-size: 3rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #000;
+        }
+
+        .date-line {
+            font-family: var(--header-font);
+            font-style: italic;
+            border-top: 1px solid var(--text-color);
+            border-bottom: 1px solid var(--text-color);
+            padding: 5px 0;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .refresh-btn {
+            background: none;
+            border: 1px solid var(--text-color);
+            font-family: var(--body-font);
+            padding: 5px 15px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .refresh-btn:hover {
+            background-color: var(--text-color);
+            color: var(--bg-color);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .column-header {
+            font-family: var(--header-font);
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--text-color);
+            margin-bottom: 20px;
+            padding-bottom: 5px;
+            text-align: center;
+        }
+
+        .column-mar-del-plata {
+            border-right: 1px solid var(--border-color);
+            padding-right: 20px;
+        }
+
+        .column-argentina {
+            border-right: 1px solid var(--border-color);
+            padding-right: 20px;
+        }
+
+        /* La última columna no necesita borde */
+
+        .news-item {
+            margin-bottom: 25px;
+            border-bottom: 1px dotted var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-title {
+            font-family: var(--header-font);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0 0 5px 0;
+            line-height: 1.2;
+        }
+
+        .news-title a {
+            text-decoration: none;
+            color: #000;
+            transition: color 0.2s;
+        }
+
+        .news-title a:hover {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+
+        .news-meta {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .news-description {
+            font-size: 0.95rem;
+            color: #333;
+            text-align: justify;
+        }
+
+        .source-badge {
+            display: inline-block;
+            background-color: #000;
+            color: #fff;
+            padding: 1px 4px;
+            margin-right: 5px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            padding: 20px;
+        }
+
+        .error-msg {
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .column {
+                border-right: none;
+                padding-right: 0;
+                border-bottom: 2px double var(--border-color);
+                margin-bottom: 30px;
+                padding-bottom: 30px;
+            }
+
+            .column:last-child {
+                border-bottom: none;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        .process-log {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            color: #444;
+            background-color: transparent;
+            border: none;
+            border-top: 1px dotted #ccc;
+            padding: 5px 0;
+            margin-top: 10px;
+            height: 20px;
+            line-height: 20px;
+            overflow: hidden;
+            display: none;
+            text-align: center;
+            width: 100%;
+        }
+
+        .log-entry {
+            margin: 0;
+            padding: 0;
+            border: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .log-success {
+            color: green;
+        }
+
+        .log-warning {
+            color: darkorange;
+        }
+
+        .log-error {
+            color: red;
+        }
+
+        .log-info {
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>El Diario del Día</h1>
+        <div class="date-line">
+            <span id="current-date">Cargando fecha...</span>
+            <span>EDICIÓN DIGITAL • ACTUALIZACIÓN EN TIEMPO REAL</span>
+            <button class="refresh-btn" onclick="fetchAllNews()" id="refreshBtn">Actualizar Portada</button>
+        </div>
+        <div id="process-log" class="process-log"></div>
+    </header>
+
+    <div class="main-content">
+        <!-- Columna Mar del Plata -->
+        <div class="column column-mar-del-plata">
+            <h2 class="column-header">Mar del Plata</h2>
+            <div id="feed-mar-del-plata" class="news-list">
+                <div class="loading">Buscando noticias locales...</div>
+            </div>
+        </div>
+
+        <!-- Columna Argentina -->
+        <div class="column column-argentina">
+            <h2 class="column-header">Argentina</h2>
+            <div id="feed-argentina" class="news-list">
+                <div class="loading">Recopilando titulares nacionales...</div>
+            </div>
+        </div>
+
+        <!-- Columna Internacional -->
+        <div class="column">
+            <h2 class="column-header">Internacional</h2>
+            <div id="feed-internacional" class="news-list">
+                <div class="loading">Conectando con el mundo...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de Feeds Ampliada y Redundante
+        const FEEDS = {
+            "mar-del-plata": [
+                { url: 'https://www.mdphoy.com.ar/rss/', name: 'MDP Hoy', direct: true },
+                { url: 'https://www.lanacion.com.ar/rss/mar-del-plata/', name: 'La Nación - MDP', direct: false },
+                { url: 'https://www.diarioregistrado.com/rss/mar-del-plata', name: 'Diario Registrado - MDP', direct: false },
+                { url: 'https://www.eldiariodemdp.com.ar/rss/', name: 'El Diario de MDP', direct: false } // Nueva fuente
+            ],
+            argentina: [
+                { url: 'https://www.infobae.com/feeds/rss/', name: 'Infobae', direct: false },
+                { url: 'https://www.clarin.com/rss/lo-ultimo/', name: 'Clarín', direct: false },
+                { url: 'https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml', name: 'La Nación', direct: false },
+                { url: 'https://www.ambito.com/rss/home', name: 'Ámbito', direct: false },
+                { url: 'https://www.cronista.com/files/rss/news.xml', name: 'El Cronista', direct: false }
+            ],
+            internacional: [
+                { url: 'https://www.bbc.com/mundo/index.xml', name: 'BBC Mundo', direct: false },
+                { url: 'https://cnnespanol.cnn.com/feed/', name: 'CNN Español', direct: false },
+                { url: 'https://rss.dw.com/xml/rss-sp-all', name: 'DW Español', direct: false },
+                { url: 'https://es.euronews.com/rss?format=xml', name: 'Euronews', direct: false },
+                { url: 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada', name: 'El País', direct: false }
+            ]
+        };
+
+        // Lista de Proxies para rotación en caso de fallo
+        const PROXIES = [
+            (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+            (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+            (url) => `https://api.cors.lol/?url=${encodeURIComponent(url)}`,
+            (url) => `https://thingproxy.freeboard.io/fetch/${url}`
+        ];
+
+        // Filtros ESTRICTOS para Mar del Plata
+        const REQUIRED_MAR_DEL_PLATA_KEYWORDS = [
+            'mar del plata', 'mdp', 'balneario', 'playa', 'puerto', 'costanera', 'centro', 'peñón', 'san bernardo',
+            'pinamar', 'cariló', 'necochea', 'quequén', 'general pueyrredón', 'ciudad', 'municipalidad', 'gobierno',
+            'turismo', 'verano', 'paseo', 'av. colon', 'av. 25 de mayo', 'plaza', 'puerto marina', 'puerto pesquero',
+            'estación', 'terminal', 'autobuses', 'tren', 'buses', 'costanera sur', 'costanera norte', 'san juan', 'san martín'
+        ];
+
+        // Filtros Negativos Generales
+        const EXCLUDE_GENERAL = [
+            'fútbol', 'messi', 'scaloni', 'boca', 'river', 'racing', 'independiente', 'san lorenzo',
+            'champions', 'liga', 'copa', 'selección', 'mundial', 'gol', 'partido', 'fecha', 'torneo',
+            'tenis', 'del potro', 'nadal', 'djokovic', 'fórmula 1', 'verstappen', 'hamilton',
+            'gran hermano', 'farándula', 'espectáculos', 'viral', 'horóscopo', 'signos', 'netflix', 'cine'
+        ];
+
+        // Filtros para Argentina
+        const TARGET_ARGENTINA_KEYWORDS = [
+            'política', 'economía', 'dólar', 'riesgo país', 'inflación', 'precios', 'bcra', 'banco central',
+            'milei', 'gobierno', 'presidente', 'ministro', 'diputados', 'senado', 'congreso', 'ley',
+            'decreto', 'seguridad', 'policial', 'crimen', 'justicia', 'juez', 'fiscal', 'corte suprema',
+            'protesta', 'paro', 'cg', 'sindicato', 'macri', 'cristina', 'kicillof', 'bullrich', 'caputo',
+            'nación', 'nacional', 'país'
+        ];
+
+        // Filtros de Exclusión Internacional para Argentina
+        const EXCLUDE_INTERNATIONAL_FROM_ARG = [
+            'eeuu', 'usa', 'biden', 'trump', 'china', 'xi jinping', 'putin', 'rusia', 'ucrania',
+            'gaza', 'israel', 'netanyahu', 'madrid', 'londres', 'parís', 'europa', 'unión europea',
+            'florida', 'miami', 'utah', 'texas', 'new york', 'nueva york', 'california', 'washington',
+            'brasil', 'uruguay', 'chile', 'venezuela', 'colombia', 'perú', 'bolivia', 'paraguay', 'méxico', 'mexico',
+            'españa', 'reino unido', 'italia', 'francia', 'alemania'
+        ];
+
+        // Filtros para Internacional
+        const TARGET_INTERNATIONAL_LOCATIONS = [
+            'europa', 'china', 'eeuu', 'usa', 'estados unidos', 'washington', 'beijing', 'pekín',
+            'madrid', 'londres', 'parís', 'berlín', 'roma', 'biden', 'trump', 'xi jinping', 'ue',
+            'unión europea', 'euro', 'putin', 'macron', 'ucrania', 'rusia', 'gaza', 'israel', 'netanyahu',
+            'florida', 'texas', 'miami', 'brasil', 'uruguay', 'chile'
+        ];
+
+        const TARGET_INTERNATIONAL_TOPICS = [
+            'guerra', 'conflicto', 'ataque', 'política', 'elecciones', 'economía', 'crisis', 'mercados',
+            'bolsa', 'pib', 'inflación', 'acuerdo', 'tratado', 'cumbre', 'onu', 'otan', 'fmi', 'bce', 'fed'
+        ];
+
+        // Filtros de Exclusión para Mar del Plata
+        const EXCLUDE_FROM_MAR_DEL_PLATA = [
+            'nación', 'nacional', 'internacional', 'eeuu', 'china', 'europa', 'biden', 'trump', 'milei',
+            'dólar', 'inflación', 'riesgo país', 'fmi', 'banco central', 'bcra', 'caputo', 'bullrich', 'kicillof',
+            'macri', 'cristina', 'buenos aires', 'caba', 'rosario', 'córdoba', 'mendoza', 'santa fe',
+            'gaza', 'israel', 'ucrania', 'rusia', 'wall street', 'bonos'
+        ];
+
+        // Sistema de Logs
+        function clearLog() {
+            const logDiv = document.getElementById('process-log');
+            logDiv.innerHTML = '';
+            logDiv.style.display = 'block';
+        }
+
+        function addLog(msg, type = 'log-info') {
+            const logDiv = document.getElementById('process-log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const time = new Date().toLocaleTimeString();
+            entry.textContent = `[${time}] ${msg}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('current-date').textContent = now.toLocaleDateString('es-AR', options).toUpperCase();
+        }
+
+        function parseRSS(xmlText, sourceName) {
+            try {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlText, "text/xml");
+                const items = Array.from(xmlDoc.querySelectorAll("item"));
+
+                return items.map(item => {
+                    const title = item.querySelector("title")?.textContent || "Sin título";
+                    const link = item.querySelector("link")?.textContent || "#";
+                    const category = item.querySelector("category")?.textContent || "";
+
+                    let descriptionRaw = item.querySelector("description")?.textContent || "";
+                    descriptionRaw = descriptionRaw.replace('<![CDATA[', '').replace(']]>', '');
+                    const div = document.createElement("div");
+                    div.innerHTML = descriptionRaw;
+                    const description = div.textContent || div.innerText || "";
+
+                    const pubDateRaw = item.querySelector("pubDate")?.textContent;
+                    const pubDate = pubDateRaw ? new Date(pubDateRaw) : new Date();
+
+                    return {
+                        title,
+                        link,
+                        description: description.substring(0, 160) + (description.length > 160 ? '...' : ''),
+                        pubDate,
+                        source: sourceName,
+                        category
+                    };
+                });
+            } catch (e) {
+                console.error("Error parsing RSS", e);
+                return [];
+            }
+        }
+
+        async function fetchFeed(feed, sourceName) {
+            const url = typeof feed === 'object' ? feed.url : feed;
+            const useDirect = typeof feed === 'object' ? feed.direct : false;
+            const bust = `?t=${Date.now()}`;
+            const urlWithBust = url.includes('?') ? `${url}&t=${Date.now()}` : `${url}${bust}`;
+
+            addLog(`Iniciando conexión con ${sourceName}...`, 'log-info');
+
+            let responseText = null;
+
+            // 1. Intento Directo (si está habilitado)
+            if (useDirect) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 5000);
+                    const response = await fetch(urlWithBust, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    if (response.ok) {
+                        responseText = await response.text();
+                        addLog(`✅ Conexión directa existosa con ${sourceName}.`, 'log-success');
+                    }
+                } catch (e) {
+                    addLog(`Fallo conexión directa con ${sourceName}, probando proxies...`, 'log-warning');
+                }
+            }
+
+            // 2. Intentos con Proxies (Rotación)
+            if (!responseText) {
+                for (let i = 0; i < PROXIES.length; i++) {
+                    const proxyUrl = PROXIES[i](urlWithBust);
+
+                    try {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 segundos por proxy
+
+                        addLog(`   Intento proxy ${i + 1}/${PROXIES.length} para ${sourceName}...`, 'log-info');
+                        const response = await fetch(proxyUrl, { signal: controller.signal });
+                        clearTimeout(timeoutId);
+
+                        if (response.ok) {
+                            responseText = await response.text();
+                            // Verificar que sea XML válido y no un error HTML del proxy
+                            if (responseText.trim().startsWith('<') && !responseText.includes('Error 403 Forbidden')) {
+                                addLog(`✅ Éxito con proxy ${i + 1} para ${sourceName}.`, 'log-success');
+                                break; // Salir del bucle si tenemos éxito
+                            } else {
+                                // Silently fail to next proxy
+                            }
+                        }
+                    } catch (e) {
+                        // Continuar al siguiente proxy
+                    }
+                }
+            }
+
+            if (responseText) {
+                const items = parseRSS(responseText, sourceName);
+                if (items.length > 0) {
+                    addLog(`Recuperados ${items.length} artículos de ${sourceName}.`, 'log-success');
+                    return items;
+                } else {
+                    addLog(`⚠️ ${sourceName} devolvió datos vacíos o ilegibles.`, 'log-warning');
+                    return [];
+                }
+            } else {
+                addLog(`❌ Imposible conectar con ${sourceName} tras todos los intentos.`, 'log-error');
+                return [];
+            }
+        }
+
+        async function handleUpdateButton() {
+            const btn = document.getElementById('refreshBtn');
+            btn.disabled = true;
+            btn.textContent = "Buscando nuevas...";
+
+            const s1 = NEWS_STATE["mar-del-plata"];
+            const s2 = NEWS_STATE.argentina;
+            const s3 = NEWS_STATE.internacional;
+
+            // Simple check: if we have seen less than the total available in memory
+            const hasMore = (s1.index < s1.items.length) || (s2.index < s2.items.length) || (s3.index < s3.items.length);
+
+            if (hasMore) {
+                renderCurrentBatch("mar-del-plata");
+                renderCurrentBatch('argentina');
+                renderCurrentBatch('internacional');
+                setTimeout(() => {
+                    btn.textContent = "Actualizar Portada";
+                    btn.disabled = false;
+                }, 500);
+            } else {
+                await initOrReload();
+            }
+        }
+
+        async function initOrReload() {
+            const btn = document.getElementById('refreshBtn');
+            btn.textContent = "Analizando fuentes...";
+            btn.disabled = true;
+
+            clearLog();
+            addLog("Iniciando proceso de búsqueda y análisis de noticias...", 'log-info');
+
+            updateDate();
+
+            await Promise.all([
+                loadSectionAndStore("mar-del-plata"),
+                loadSectionAndStore('argentina'),
+                loadSectionAndStore('internacional')
+            ]);
+
+            addLog("Proceso finalizado. Mostrando noticias en portada.", 'log-success');
+
+            renderCurrentBatch("mar-del-plata");
+            renderCurrentBatch('argentina');
+            renderCurrentBatch('internacional');
+
+            btn.textContent = "Actualizar Portada";
+            btn.disabled = false;
+            btn.onclick = handleUpdateButton;
+        }
+
+        // Alias para compatibilidad inicial
+        const fetchAllNews = initOrReload;
+
+        let NEWS_STATE = {
+            "mar-del-plata": { items: [], index: 0 },
+            argentina: { items: [], index: 0 },
+            internacional: { items: [], index: 0 }
+        };
+
+        function isLocalNews(item) {
+            const fullText = (item.title + " " + item.description + " " + item.category).toLowerCase();
+
+            // 1. Excluir General (Deportes, Farándula)
+            if (EXCLUDE_GENERAL.some(term => fullText.includes(term))) return false;
+
+            // 2. Excluir Temas Nacionales/Internacionales
+            if (EXCLUDE_FROM_MAR_DEL_PLATA.some(term => fullText.includes(term))) {
+                // Si menciona explícitamente "Mar del Plata" o "MDP", le damos chance de quedarse
+                if (!fullText.includes('mar del plata') && !fullText.includes('mdp')) {
+                    return false;
+                }
+            }
+
+            // 3. Estrategia de Inclusión: CONFÍANZA EN LA FUENTE
+            // Como las fuentes son diarios locales, asumimos que es local SI NO fue excluido antes.
+            return true;
+        }
+
+        function hasInternationalExclusions(fullText) {
+            if (EXCLUDE_INTERNATIONAL_FROM_ARG.some(term => fullText.includes(term))) {
+                // Si menciona explícitamente "Argentina" o "Gobierno" explícitamente, perdonamos la mención internacional
+                if (!fullText.includes('argentina') && !fullText.includes('gobierno') && !fullText.includes('nacional')) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function isArgentinaNews(item) {
+            const fullText = (item.title + " " + item.description + " " + item.category).toLowerCase();
+
+            // 1. Filtros negativos generales
+            if (EXCLUDE_GENERAL.some(term => fullText.includes(term))) return false;
+
+            // 2. Filtros de exclusión internacional (Florida, USA, etc.)
+            if (hasInternationalExclusions(fullText)) return false;
+
+            // 3. Criterios de Inclusión
+            const cat = (item.category || "").toLowerCase();
+            if (cat.includes('politica') || cat.includes('economia') || cat.includes('policiales') || cat.includes('seguridad') || cat.includes('sociedad') || cat.includes('nacional')) return true;
+
+            // Incluir si menciona provincias
+            if (detectProvince(fullText)) return true;
+
+            return TARGET_ARGENTINA_KEYWORDS.some(k => fullText.includes(k));
+        }
+
+        function isInternationalNews(item) {
+            const fullText = (item.title + " " + item.description + " " + item.category).toLowerCase();
+            if (EXCLUDE_GENERAL.some(term => fullText.includes(term))) return false;
+            const isTargetRegion = TARGET_INTERNATIONAL_LOCATIONS.some(k => fullText.includes(k));
+            if (!isTargetRegion) return false;
+            return TARGET_INTERNATIONAL_TOPICS.some(k => fullText.includes(k));
+        }
+
+        function renderCurrentBatch(sectionKey) {
+            const container = document.getElementById(`feed-${sectionKey}`);
+            container.innerHTML = '';
+
+            const state = NEWS_STATE[sectionKey];
+
+            if (!state.items || state.items.length === 0) {
+                // FALLBACK VISUAL (Should rarely happen due to loadSectionAndStore fallback)
+                container.innerHTML = `<div class="error-msg">No hay noticias disponibles en este momento.</div>`;
+                return;
+            }
+
+            const batch = state.items.slice(state.index, state.index + 10);
+
+            if (batch.length === 0) {
+                // Loop
+                state.index = 0;
+                const freshBatch = state.items.slice(0, 10);
+                renderItemsToContainer(freshBatch, container, sectionKey);
+                state.index += 10;
+                return;
+            }
+
+            renderItemsToContainer(batch, container, sectionKey);
+            state.index += 10;
+        }
+
+        const ARG_PROVINCES = [
+            'Buenos Aires', 'CABA', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes',
+            'Entre Ríos', 'Formosa', 'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones',
+            'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis', 'Santa Cruz', 'Santa Fe',
+            'Santiago del Estero', 'Tierra del Fuego', 'Tucumán'
+        ];
+
+        function detectProvince(text) {
+            const lower = text.toLowerCase();
+            for (const prov of ARG_PROVINCES) {
+                if (lower.includes(prov.toLowerCase())) return prov;
+            }
+            return null;
+        }
+
+        function renderItemsToContainer(items, container, sectionKey) {
+            items.forEach(item => {
+                const dateStr = item.pubDate.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+                let sourceLabel = item.source;
+                if (item.category) sourceLabel += ' • ' + item.category;
+                if (sectionKey === 'argentina') {
+                    const combinedText = item.title + " " + item.description;
+                    const province = detectProvince(combinedText);
+                    if (province) {
+                        sourceLabel += ` • <strong>${province}</strong>`; // Usamos strong en lugar de span class highlight
+                    }
+                }
+                const article = document.createElement('article');
+                article.className = 'news-item';
+                article.innerHTML = `
+                    <div class="news-meta">
+                        <span class="source-badge">${sourceLabel}</span>
+                        <span class="news-time">${dateStr}</span>
+                    </div>
+                    <h3 class="news-title">
+                        <a href="${item.link}" target="_blank">${item.title}</a>
+                    </h3>
+                    <div class="news-description">${item.description}</div>
+                `;
+                container.appendChild(article);
+            });
+        }
+
+        async function loadSectionAndStore(sectionKey) {
+            addLog(`Analizando sección: ${sectionKey.toUpperCase()}...`, 'log-info');
+            const feedList = FEEDS[sectionKey];
+            const promises = feedList.map(feed => fetchFeed(feed, feed.name));
+
+            try {
+                const results = await Promise.all(promises);
+                const allUnfiltered = results.flat();
+                addLog(`Total bruto para ${sectionKey}: ${allUnfiltered.length} noticias.`, 'log-info');
+
+                let validItems = [];
+                addLog(`Aplicando filtros inteligentes para ${sectionKey}...`, 'log-info');
+
+                if (sectionKey === 'mar-del-plata') validItems = allUnfiltered.filter(isLocalNews);
+                if (sectionKey === 'argentina') validItems = allUnfiltered.filter(isArgentinaNews);
+                if (sectionKey === 'internacional') validItems = allUnfiltered.filter(isInternationalNews);
+
+                // --- GARANTÍA DE NOTICIAS ---
+                if (validItems.length === 0) {
+                    addLog(`⚠️ Filtros estrictos eliminaron todo para ${sectionKey}. Relajando criterios...`, 'log-warning');
+
+                    if (sectionKey === 'argentina') {
+                        // Fallback Argentina: Relajar inclusión pero MANTENER exclusión internacional
+                        validItems = allUnfiltered.filter(item => {
+                            const fullText = (item.title + " " + item.description + " " + item.category).toLowerCase();
+                            if (EXCLUDE_GENERAL.some(term => fullText.includes(term))) return false;
+                            if (hasInternationalExclusions(fullText)) return false;
+                            return true;
+                        });
+                    } else {
+                        // Fallback General (Original)
+                        validItems = allUnfiltered.filter(item => {
+                            const fullText = (item.title + " " + item.description + " " + item.category).toLowerCase();
+                            return !EXCLUDE_GENERAL.some(term => fullText.includes(term));
+                        });
+                    }
+
+                    if (validItems.length === 0) {
+                        addLog(`⚠️ Filtros básicos también vacíos. Usando todo lo disponible.`, 'log-warning');
+                        validItems = allUnfiltered;
+                    } else {
+                        addLog(`✅ Recuperadas ${validItems.length} noticias con filtros relajados.`, 'log-success');
+                    }
+                } else {
+                    addLog(`✅ Filtros estrictos OK. ${validItems.length} noticias válidas.`, 'log-success');
+                }
+
+                if (validItems.length === 0) {
+                    addLog(`❌ ERROR: No se encontró NINGUNA noticia para ${sectionKey} incluso sin filtros.`, 'log-error');
+                    // Aquí podríamos inyectar una noticia "dummy" si el usuario exige "jamás vacío", 
+                    // pero si fetch devolvió 0, es probable que no haya internet.
+                }
+
+                validItems.sort((a, b) => b.pubDate - a.pubDate);
+
+                // Store in state
+                NEWS_STATE[sectionKey].items = validItems;
+                NEWS_STATE[sectionKey].index = 0;
+
+            } catch (e) {
+                console.error("Error loading section", sectionKey, e);
+                addLog(`Error crítico procesando sección ${sectionKey}: ${e.message}`, 'log-error');
+                const container = document.getElementById(`feed-${sectionKey}`);
+                if (container) container.innerHTML = '<div class="error-msg">Error de conexión.</div>';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', fetchAllNews);
+    </script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7a73214c65784cb18081b0d352c729dc","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+
+</html>
